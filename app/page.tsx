@@ -812,8 +812,12 @@ export default async function DashboardPage({
             />
           ))}
           {lignesProjection.map((mois, index) => {
-            const soldePersoPrecedent = lignesProjection[index - 1]?.soldePerso ?? personne.soldePerso;
-            const positif = mois.soldePerso - soldePersoPrecedent >= 0;
+            // Tendance du total (perso + épargne) : un virement du perso vers l'épargne ne fait pas baisser le total.
+            const precedent = lignesProjection[index - 1];
+            const totalPrecedent = precedent
+              ? precedent.soldePerso + precedent.soldeEpargne
+              : personne.soldePerso + personne.soldeEpargne;
+            const positif = mois.soldePerso + mois.soldeEpargne - totalPrecedent >= 0;
             return (
               <div key={mois.cle} className="flex items-center gap-3 px-4 py-3">
                 <span
